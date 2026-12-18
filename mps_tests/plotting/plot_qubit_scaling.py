@@ -155,13 +155,13 @@ def main():
 
     ax.plot(x_fit, quadratic(x_fit, *popt_cpu), "--", color=CPU_COLOR,
             linewidth=2.2, alpha=0.75, zorder=4,
-            label=rf"CPU fit: ${popt_cpu[0]:.2f}\,n^2 + {popt_cpu[1]:.0f}$")
+            label=rf"CPU fit: ${popt_cpu[0]:.2f}\,n^2 {'-' if popt_cpu[1] < 0 else '+'} {abs(popt_cpu[1]):.0f}$")
     ax.plot(x_fit, quadratic(x_fit, *popt_gpu), "--", color=GPU_COLOR,
             linewidth=2.2, alpha=0.75, zorder=4,
-            label=rf"GPU fit: ${popt_gpu[0]:.2f}\,n^2 + {popt_gpu[1]:.0f}$")
+            label=rf"GPU fit: ${popt_gpu[0]:.2f}\,n^2 {'-' if popt_gpu[1] < 0 else '+'} {abs(popt_gpu[1]):.0f}$")
 
     ax.text(0.97, 0.05,
-            f"Coefficient ratio: {ratio:.1f}$\\times$",
+            f"Coefficient ratio: {ratio:.2f}$\\times$",
             transform=ax.transAxes, ha="right", va="bottom",
             fontsize=11, color="#444",
             bbox=dict(boxstyle="round,pad=0.35", fc="white",

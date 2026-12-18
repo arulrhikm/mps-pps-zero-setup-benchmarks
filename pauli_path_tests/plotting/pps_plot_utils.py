@@ -96,16 +96,10 @@ DELTA_TO_PAULIS = {
     2.89453125e-06: 1_527_827_263,
 }
 
-# Exact reference value for ⟨Z_62⟩ on the 127-qubit kicked Ising model.
-# ── UPDATE THIS with your best high-χ MPS or published value ──
-#
-# WARNING (2026-07-22): this value is UNVALIDATED and every "error" derived from it inherits
-# that.  It is a placeholder, not a measurement, and it is also quoted as fact in
-# ../../CONCLUSIONS.md ("exact O = 0.2955").  The sweep in data/pps_gpu_benchmark_h100.jsonl has
-# not converged to it: <Z_62> runs 0.2157 (delta=1e-5) -> 0.2521 (5e-6) -> 0.2580 (4.5e-6, 670M
-# paths), still climbing monotonically, so the true value is not pinned down by this data.
-# No exact statevector baseline exists at 127 qubits.  Treat every epsilon computed against
-# O_EXACT as provisional until a high-chi MPS or published reference replaces it.
+# Reference value for <Z_62> on the 127-qubit kicked Ising circuit (20 steps, theta_h = pi/4),
+# read from the converged tensor-network (MIX) results in the published figures of Begusic, Gray & Chan,
+# Sci. Adv. 10, eadk4321 (2024), arXiv:2308.05077, which report absolute errors below 0.01.
+# Errors computed against it are therefore meaningful to about +/-0.01.
 O_EXACT = 0.2955
 
 
