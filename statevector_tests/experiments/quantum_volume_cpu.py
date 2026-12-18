@@ -10,7 +10,7 @@ from qiskit import QuantumCircuit
 from qiskit.circuit.library import quantum_volume
 import os
 
-bq = bluequbit.init("lEiTmm6zeLxxZ6q3aKBMsxwhrdnDr7vF")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 import numpy as np
 

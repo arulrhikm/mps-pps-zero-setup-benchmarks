@@ -21,7 +21,7 @@ from qiskit import QuantumCircuit
 
 # Route to the dev environment to bypass runtime limits
 
-bq = bluequbit.init("lEiTmm6zeLxxZ6q3aKBMsxwhrdnDr7vF")  # production token
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 # ── Output file ───────────────────────────────────────────────────────────────
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))

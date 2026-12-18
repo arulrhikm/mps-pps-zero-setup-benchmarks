@@ -33,7 +33,7 @@ import os
 import bluequbit
 from qiskit.synthesis.qft import synth_qft_full
 
-bq = bluequbit.init("lEiTmm6zeLxxZ6q3aKBMsxwhrdnDr7vF")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 OUTPUT_FILE = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),

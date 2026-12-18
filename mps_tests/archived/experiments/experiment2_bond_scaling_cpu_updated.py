@@ -5,7 +5,7 @@ from qiskit.circuit.library import quantum_volume
 import os
 
 os.environ["BLUEQUBIT_MAIN_ENDPOINT"] = "https://dev.app.bluequbit.io/api/v1"
-bq = bluequbit.init("kIE80aSmOKwNBZOzYiUEIymdFkEVFnyS")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 import numpy as np
 

@@ -10,7 +10,7 @@ import os
 
 # Route to the dev environment to bypass runtime limits
 
-bq = bluequbit.init("kIE80aSmOKwNBZOzYiUEIymdFkEVFnyS")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), "data")

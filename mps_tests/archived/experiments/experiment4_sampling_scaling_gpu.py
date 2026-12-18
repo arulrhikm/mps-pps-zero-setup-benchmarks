@@ -4,7 +4,7 @@ from qiskit.circuit.library import quantum_volume
 import os
 import time
 
-bq = bluequbit.init("lEiTmm6zeLxxZ6q3aKBMsxwhrdnDr7vF")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 # Experiment 4: Sampling Scaling (GPU)
 # Goal: Estimate shot scaling parameters A (overhead) and b (time per shot)

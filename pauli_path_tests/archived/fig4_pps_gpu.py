@@ -30,7 +30,7 @@ from qiskit import QuantumCircuit
 # Route to the dev environment to bypass runtime limits
 os.environ["BLUEQUBIT_MAIN_ENDPOINT"] = "https://dev.app.bluequbit.io/api/v1"
 
-bq = bluequbit.init("kIE80aSmOKwNBZOzYiUEIymdFkEVFnyS")  # production token
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 # ── Output ────────────────────────────────────────────────────────────────────
 OUTPUT_FILE = os.path.join(

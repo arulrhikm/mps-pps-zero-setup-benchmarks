@@ -4,7 +4,7 @@ from qiskit.circuit.library import quantum_volume
 import os
 
 os.environ["BLUEQUBIT_MAIN_ENDPOINT"] = "https://dev.app.bluequbit.io/api/v1"
-bq = bluequbit.init("kIE80aSmOKwNBZOzYiUEIymdFkEVFnyS")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 # Experiment 1: Qubit Scaling (CPU) - Rerun
 # Goal: Measure runtime scaling with number of qubits

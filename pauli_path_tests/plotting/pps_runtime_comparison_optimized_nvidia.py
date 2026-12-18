@@ -9,8 +9,11 @@ your measured speedups over PPS-Qiskit at three cutoffs (bar-chart reference):
   δ = 5e-5   → 108×
   δ = 2.5e-5 → 177×
 
-Runtime at each measured δ is ``t_qiskit_mean / measured_speedup``.
+Runtime at each δ is ``t_qiskit_mean / published_speedup``.
 No interpolation or extrapolation is used.
+
+The speedups and the derivation now live in ``pps_plot_utils`` so this script
+and the paper figure (``pps_runtime_comparison.py``) share one definition.
 
 Output: plots/pps_runtime_comparison_optimized_nvidia.png
 """
@@ -20,13 +23,6 @@ from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 import pps_plot_utils as U
-
-# NVIDIA speedup vs PPS-Qiskit (measured), δ → factor
-_NVIDIA_SPEEDUP_MEASURED = {
-    1e-4: 56.0,
-    5e-5: 108.0,
-    2.5e-5: 177.0,
-}
 
 
 def _thin_dense_gpu_tail(d: dict) -> dict:
@@ -40,20 +36,6 @@ def _thin_dense_gpu_tail(d: dict) -> dict:
     keep_tail = {4.5e-06, 2.89453125e-06}
     mask = (~np.isin(delta, list(drop_mid_band))) & ((delta >= 1e-05) | np.isin(delta, list(keep_tail)))
     return {k: np.asarray(v)[mask] for k, v in d.items()}
-
-
-def build_nvidia_series(qiskit_agg: dict) -> dict:
-    """Return only the three measured NVIDIA points derived from Qiskit means."""
-    d_map = {float(d): i for i, d in enumerate(qiskit_agg["delta"])}
-    deltas = []
-    t_nv = []
-    for delta, speedup in sorted(_NVIDIA_SPEEDUP_MEASURED.items(), reverse=True):
-        if delta not in d_map:
-            raise SystemExit(f"Missing PPS-Qiskit mean runtime for measured delta={delta}")
-        qi = d_map[delta]
-        deltas.append(delta)
-        t_nv.append(float(qiskit_agg["time_s_mean"][qi]) / speedup)
-    return {"delta": np.array(deltas, dtype=float), "time_s_mean": np.array(t_nv, dtype=float)}
 
 
 # ── Load ───────────────────────────────────────────────────────────────────
@@ -73,11 +55,11 @@ if optimized_gpu_fp.exists():
     )
 
 if "PPS-Qiskit" not in data:
-    raise SystemExit("PPS-Qiskit data required to estimate NVIDIA runtimes")
+    raise SystemExit("Qiskit pauli-prop data required to derive cuPauliProp runtimes")
 
-nvidia_series = build_nvidia_series(data["PPS-Qiskit"])
+nvidia_series = U.build_cupauliprop_series(data["PPS-Qiskit"])
 print(
-    f"  [ok]   NVIDIA (from Qiskit / speedup)  {len(nvidia_series['delta']):2d} delta-values"
+    f"  [ok]   cuPauliProp (from Qiskit / speedup)  {len(nvidia_series['delta']):2d} delta-values"
 )
 
 # ── Figure ─────────────────────────────────────────────────────────────────
@@ -87,8 +69,8 @@ series_cfg = [
     ("PPS-GPU", {"label": "PPS-GPU NVIDIA H100 (BlueQubit)", "marker": "o", "color": "#2563EB", "zorder": 5}),
     (mi300x_label, {"label": mi300x_label, "marker": "s", "color": "#DC2626", "zorder": 5}),
     ("PPS-CPU", {"label": "PPS-CPU (BlueQubit)", "marker": "o", "color": "#EA580C", "zorder": 4}),
-    ("PPS-Qiskit", {"label": "PPS-Qiskit", "marker": "^", "color": "#16A34A", "zorder": 3}),
-    ("PauliPropagation.jl", {"label": "PauliPropagation.jl", "marker": "D", "color": "#7C3AED", "zorder": 2}),
+    ("PPS-Qiskit", {"label": "Qiskit pauli-prop, IBM (CPU)", "marker": "^", "color": "#0891B2", "zorder": 3}),
+    ("PauliPropagation.jl", {"label": "PauliPropagation.jl (CPU)", "marker": "D", "color": "#7C3AED", "zorder": 2}),
 ]
 
 for label, cfg in series_cfg:
@@ -122,7 +104,7 @@ ax.plot(
     markeredgecolor="white",
     markeredgewidth=0.6,
     markersize=7,
-    label="PPS (NVIDIA)",
+    label="cuPauliProp (NVIDIA GPU, published)",
     zorder=5,
 )
 

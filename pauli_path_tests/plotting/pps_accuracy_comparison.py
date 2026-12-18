@@ -3,7 +3,7 @@ pps_accuracy_comparison.py
 ══════════════════════════
 Accuracy error vs truncation threshold δ.
 
-BlueQubit: PPS GPU on AMD (MI300X), same δ subsample as the runtime plot
+BlueQubit: PPS GPU on H200 local data, same δ subsample as the runtime plot
 (`thin_dense_gpu_tail`). Qiskit and PauliPropagation.jl use all available
 points (they stop where benchmarks end). x-axis spans to ~1.5B Pauli terms.
 
@@ -94,6 +94,5 @@ if "PPS-GPU" in data:
         )
 
 # ── Save ───────────────────────────────────────────────────────────────────
-fig.savefig(U.PLOT_DIR / "pps_accuracy_comparison.png")
-print("\nSaved pps_accuracy_comparison.png")
+U.save_figure(fig, "pps_accuracy_comparison.png", paper_name="pp_accuracy_comparison.png")
 plt.close(fig)

@@ -258,7 +258,7 @@ def render_plot(
 
     depth_val = 10  # all current data is d=10
     ax.set_title(
-        f"Bond dimension scaling  ($n=40$, $d={depth_val}$)  [{sigma_mult}$\\sigma$ error bars]",
+        f"Bond dimension scaling  ($n=40$, $d={depth_val}$)",
         fontsize=12, pad=10)
 
     ax.xaxis.set_major_formatter(ticker.ScalarFormatter())

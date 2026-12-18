@@ -26,7 +26,7 @@ os.environ["BLUEQUBIT_MAIN_ENDPOINT"] = "https://dev.api.bluequbit.io/v1"
 
 # Initialize BlueQubit
 os.environ["BLUEQUBIT_MAIN_ENDPOINT"] = "https://dev.app.bluequbit.io/api/v1"
-bq = bluequbit.init("kIE80aSmOKwNBZOzYiUEIymdFkEVFnyS")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 # Configuration
 output_file = 'random_qv_sampling_cpu.jsonl'

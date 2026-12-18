@@ -19,7 +19,7 @@ import time
 from datetime import datetime
 
 # Initialize BlueQubit
-bq = bluequbit.init("lEiTmm6zeLxxZ6q3aKBMsxwhrdnDr7vF")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 # Configuration
 output_file = 'quantum_volume_scaling.jsonl'

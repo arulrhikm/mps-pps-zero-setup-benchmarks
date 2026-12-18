@@ -9,6 +9,7 @@ each shared δ value, plotted against the number of Pauli terms.
 
 Output:  pps_gpu_speedup.{pdf,png}
 """
+from __future__ import annotations
 
 import numpy as np
 import matplotlib
@@ -92,7 +93,7 @@ fig, ax = plt.subplots(figsize=(10, 7.5))
 fig.subplots_adjust(top=0.9, bottom=0.12, left=0.1, right=0.95)
 
 markers = {"PPS-CPU": "s", "PPS-Qiskit": "^", "PauliPropagation.jl": "D"}
-colors  = {"PPS-CPU": "#EA580C", "PPS-Qiskit": "#16A34A",
+colors  = {"PPS-CPU": "#EA580C", "PPS-Qiskit": "#0891B2",
            "PauliPropagation.jl": "#7C3AED"}
 
 for label, comp in comparisons.items():
@@ -112,7 +113,7 @@ for label, comp in comparisons.items():
     # annotate peak speedup
     peak_i = int(np.argmax(comp["speedup"]))
     # Vertical staggering in log-space
-    offset_map = {"PPS-CPU": 1.25, "PPS-Qiskit": 1.6, "PauliPropagation.jl": 1.25}
+    offset_map = {"PPS-CPU": 0.55, "PPS-Qiskit": 1.9, "PauliPropagation.jl": 1.25}
     offset = offset_map.get(label, 1.2)
     
     ax.annotate(
@@ -127,7 +128,8 @@ for label, comp in comparisons.items():
         bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.7),
     )
 
-# Optional NVIDIA measured points (Qiskit/NVIDIA)
+# Optional NVIDIA cuPauliProp points (published speedups over Qiskit pauli-prop,
+# not measured here)
 if nvidia_comp is not None:
     ax.plot(
         nvidia_comp["np"],
@@ -139,14 +141,14 @@ if nvidia_comp is not None:
         markeredgecolor="white",
         markeredgewidth=0.5,
         markersize=7,
-        label="vs NVIDIA PPS",
+        label="cuPauliProp over Qiskit pauli-prop (NVIDIA, published)",
         zorder=4,
     )
 
 ax.axhline(1, color="0.6", ls=":", lw=1, zorder=0)
-ax.text(ax.get_xlim()[0] if ax.get_xlim()[0] < ax.get_xlim()[1]
-        else ax.get_xlim()[1],
-        1.05, "no speedup", fontsize=8, color="0.5", va="bottom")
+# x in axes fraction, y in data units: stays put when the x-axis turns log.
+ax.text(0.01, 1.05, "no speedup", transform=ax.get_yaxis_transform(),
+        fontsize=8, color="0.5", va="bottom")
 
 ax.set_xscale("log")
 ax.set_yscale("log")

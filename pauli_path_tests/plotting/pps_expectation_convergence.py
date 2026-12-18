@@ -3,7 +3,7 @@ pps_expectation_convergence.py
 ══════════════════════════════
 ⟨Z_62⟩ vs δ toward O_exact.
 
-BlueQubit: PPS GPU on AMD (MI300X), same δ subsample as the runtime plot.
+BlueQubit: PPS GPU on H200 local data, same δ subsample as the runtime plot.
 Qiskit and PauliPropagation.jl included with all available points.
 x-axis extends to ~1.5B Max Pauli terms on the top axis.
 
@@ -124,6 +124,5 @@ if "PPS-GPU" in data:
         )
 
 # ── Save ───────────────────────────────────────────────────────────────────
-fig.savefig(U.PLOT_DIR / "pps_expectation_convergence.png")
-print("\nSaved pps_expectation_convergence.png")
+U.save_figure(fig, "pps_expectation_convergence.png", paper_name="pp_expectation_convergence.png")
 plt.close(fig)

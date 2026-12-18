@@ -14,6 +14,7 @@ from typing import Optional, Set
 # ── Paths ──────────────────────────────────────────────────────────────────
 DATA_DIR = Path(__file__).parent.parent / "data"       # ../data from plots/
 PLOT_DIR = Path(__file__).parent.parent / "plots"       # ../plots from plotting/
+PAPER_PLOT_DIR = Path(__file__).resolve().parents[2] / "plots"   # repo-root plots/ used by main.tex
 
 # ── Visual identity ────────────────────────────────────────────────────────
 BACKENDS = {
@@ -37,20 +38,32 @@ BACKENDS = {
     },
     "PPS-Qiskit": {
         "file":   "pps_qiskit_benchmark.jsonl",
-        "color":  "#16A34A",   # green
+        "color":  "#0891B2",   # teal (green would collide with PPS-GPU H200)
         "marker": "^",
         "ls":     "-",
         "zorder": 2,
-        "method": "PPS-Qiskit",
+        "label":  "Qiskit pauli-prop, IBM (CPU)",
+        "method": "Qiskit pauli-prop (IBM)",
     },
     "PauliPropagation.jl": {
         "file":   "pps_julia_benchmark.jsonl",
         "color":  "#7C3AED",   # purple
         "marker": "D",
-        "ls":     "--",
+        "ls":     "-",
         "zorder": 1,
+        "label":  "PauliPropagation.jl (CPU)",
         "method": "PauliPropagation.jl",
     },
+}
+
+# NVIDIA cuPauliProp speedups over Qiskit pauli-prop at three truncation
+# thresholds, read off the published bar chart in the cuQuantum v25.11 blog
+# post (lowell2025cuquantum).  These are NOT measured on our hardware: the
+# corresponding runtimes are back-computed as t_qiskit_mean / speedup.
+CUPAULIPROP_SPEEDUP_VS_QISKIT = {
+    1e-4:   56.0,
+    5e-5:   108.0,
+    2.5e-5: 177.0,
 }
 
 # δ → Max Pauli terms (from GPU benchmark tables)
@@ -69,6 +82,13 @@ DELTA_TO_PAULIS = {
     6e-06:   390_125_351,
     5e-06:   549_853_786,
     4.5e-06: 670_049_692,
+    4.0e-06: 835_195_037,
+    3.89453125e-06: 877_874_594,
+    3.75e-06: 942_528_237,
+    3.5e-06: 1_072_416_000,
+    3.35e-06: 1_164_011_900,
+    3.3e-06: 1_197_165_670,
+    3.28e-06: 1_210_779_755,
     3e-06:   1_470_000_000,
     2.9375e-06: 1_533_354_214,
     2.90625e-06: 1_564_846_523,
@@ -78,6 +98,14 @@ DELTA_TO_PAULIS = {
 
 # Exact reference value for ⟨Z_62⟩ on the 127-qubit kicked Ising model.
 # ── UPDATE THIS with your best high-χ MPS or published value ──
+#
+# WARNING (2026-07-22): this value is UNVALIDATED and every "error" derived from it inherits
+# that.  It is a placeholder, not a measurement, and it is also quoted as fact in
+# ../../CONCLUSIONS.md ("exact O = 0.2955").  The sweep in data/pps_gpu_benchmark_h100.jsonl has
+# not converged to it: <Z_62> runs 0.2157 (delta=1e-5) -> 0.2521 (5e-6) -> 0.2580 (4.5e-6, 670M
+# paths), still climbing monotonically, so the true value is not pinned down by this data.
+# No exact statevector baseline exists at 127 qubits.  Treat every epsilon computed against
+# O_EXACT as provisional until a high-chi MPS or published reference replaces it.
 O_EXACT = 0.2955
 
 
@@ -100,6 +128,22 @@ def apply_style():
         "savefig.bbox":     "tight",
         "axes.grid":        False,       # we add grids manually
     })
+
+
+def save_figure(fig, name, paper_name=None, aliases=()):
+    """
+    Save a figure to pauli_path_tests/plots/ and, when ``paper_name`` is given,
+    to the repo-root plots/ directory that main.tex includes.  ``aliases`` are
+    extra filenames written alongside ``name`` in the local plots/ directory.
+    """
+    outs = [PLOT_DIR / a for a in aliases]
+    outs.append(PLOT_DIR / name)
+    if paper_name is not None:
+        PAPER_PLOT_DIR.mkdir(parents=True, exist_ok=True)
+        outs.append(PAPER_PLOT_DIR / paper_name)
+    for out in outs:
+        fig.savefig(out)
+        print(f"Saved {out}")
 
 
 # ── JSONL helpers ──────────────────────────────────────────────────────────
@@ -156,14 +200,38 @@ def aggregate(records):
     }
 
 
+def build_cupauliprop_series(qiskit_agg: dict) -> dict:
+    """
+    Derive NVIDIA cuPauliProp runtimes from the published speedups over Qiskit
+    pauli-prop: t_cupauliprop = t_qiskit_mean / speedup, one point per entry in
+    CUPAULIPROP_SPEEDUP_VS_QISKIT.  No interpolation or extrapolation.
+
+    Recomputing against the live Qiskit aggregate (rather than reading the
+    cached numbers in data/pps_nvidia_benchmark.jsonl) keeps this curve
+    consistent with the Qiskit curve drawn beside it.
+    """
+    d_map = {float(d): i for i, d in enumerate(qiskit_agg["delta"])}
+    deltas, times = [], []
+    for delta, speedup in sorted(CUPAULIPROP_SPEEDUP_VS_QISKIT.items(), reverse=True):
+        if delta not in d_map:
+            raise SystemExit(f"Missing Qiskit pauli-prop mean runtime for delta={delta}")
+        deltas.append(delta)
+        times.append(float(qiskit_agg["time_s_mean"][d_map[delta]]) / speedup)
+    return {
+        "delta":       np.array(deltas, dtype=float),
+        "time_s_mean": np.array(times, dtype=float),
+    }
+
+
 def thin_dense_gpu_tail(d: dict) -> dict:
     """
     Same δ subsample as the runtime comparison plot for the dense GPU tail:
-    drop 9e-6 … 5e-6, keep 4.5e-6 and the finest δ (~1.5B Pauli terms).
+    drop 9e-6 … 5e-6; keep 4.5e-6 (~670M) and, when present, 3.28e-06 (~1.2B)
+    / 2.89453125e-06 (~1.5B) anchors.
     """
     delta = d["delta"]
     drop_mid_band = {9e-06, 8e-06, 7e-06, 6e-06, 5e-06}
-    keep_tail = {4.5e-06, 2.89453125e-06}
+    keep_tail = {4.5e-06, 3.28e-06, 2.89453125e-06}
     mask = (~np.isin(delta, list(drop_mid_band))) & ((delta >= 1e-05) | np.isin(delta, list(keep_tail)))
     return {k: np.asarray(v)[mask] for k, v in d.items()}
 
@@ -268,6 +336,15 @@ def add_pauli_top_axis(ax_host, plot_deltas: Optional[np.ndarray] = None):
         u = np.unique(np.asarray(plot_deltas, dtype=float).ravel())
         u = u[np.logical_and(u >= lo * 0.98, u <= hi * 1.02)]
         u = np.sort(u)
+        # Drop ticks closer than 0.15 decades to a kept neighbour so labels do not overlap
+        # (keeps the finest delta of each cluster).
+        keep = [u[0]]
+        for x in u[1:]:
+            if np.log10(x) - np.log10(keep[-1]) < 0.15:
+                keep[-1] = min(keep[-1], x)
+            else:
+                keep.append(x)
+        u = np.array(keep)
         paulis = delta_to_paulis(u)
         labs = [pauli_tick_label(float(p)) for p in paulis]
         rot = 40 if len(u) > 8 else 0

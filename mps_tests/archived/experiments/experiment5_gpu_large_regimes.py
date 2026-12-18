@@ -39,7 +39,7 @@ from qiskit.circuit.library import quantum_volume
 # Route to the dev environment to bypass runtime limits
 os.environ["BLUEQUBIT_MAIN_ENDPOINT"] = "https://dev.api.bluequbit.io/v1"
 
-bq = bluequbit.init("lEiTmm6zeLxxZ6q3aKBMsxwhrdnDr7vF")
+bq = bluequbit.init(os.environ.get("BLUEQUBIT_API_TOKEN"))
 
 OUTPUT_FILE = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
