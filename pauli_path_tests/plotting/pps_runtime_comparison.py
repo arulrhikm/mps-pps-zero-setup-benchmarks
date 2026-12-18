@@ -13,7 +13,6 @@ pauli-prop published in the cuQuantum v25.11 blog post.  See
 U.build_cupauliprop_series.
 
 Outputs:
-  plots/pps_runtime_comparison_optimized.png
   plots/pps_runtime_comparison.png
   (and, if present, ../../plots/pp_runtime_comparison.png for the paper)
 """
@@ -196,6 +195,5 @@ U.save_figure(
     fig,
     "pps_runtime_comparison.png",
     paper_name="pp_runtime_comparison.png",
-    aliases=("pps_runtime_comparison_optimized.png",),   # legacy filename
 )
 plt.close(fig)
